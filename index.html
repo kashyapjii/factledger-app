@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FactLedger — on-chain fact checks with quoted evidence</title>
+    <meta name="description" content="Register a factual claim with public sources. GenLayer validators fetch every source, must quote it word-for-word, and agree on the verdict before it is written on-chain." />
+    <link rel="icon" type="image/png" href="./logo.png" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="./logo.png" alt="" width="52" height="52" />
+        <div>
+          <h1>FactLedger</h1>
+          <p class="tag">A public ledger of fact checks. Every verdict is backed by <b>verbatim quotes</b> from the sources, re-checked by each GenLayer validator, and written on-chain only when they <b>agree</b>.</p>
+        </div>
+      </div>
+      <div id="wallet" class="wallet"></div>
+    </header>
+
+    <main>
+      <section class="panel" id="how">
+        <ol class="steps">
+          <li><b>Register</b><span>Write a factual claim (15–400 chars), optional scope like "as of 2026", and 1–4 public https sources.</span></li>
+          <li><b>Check</b><span>Anyone triggers it. Each validator fetches every source and an LLM gives a stance per source with an exact quote.</span></li>
+          <li><b>Ground</b><span>Plain code checks each quote really is in the page. Invented quotes are thrown out. Pages carrying prompt-injection text are excluded.</span></li>
+          <li><b>Agree</b><span>Validators accept only the same verdict, no source flipped, and every quote present in their own copy of the page.</span></li>
+          <li><b>Track</b><span>Add counter-evidence, re-check after a 10-minute cooldown, and see every verdict in the claim's history.</span></li>
+        </ol>
+        <div class="legend">
+          <span class="v TRUE">TRUE</span> only supporting quotes
+          <span class="v FALSE">FALSE</span> only refuting quotes
+          <span class="v DISPUTED">DISPUTED</span> both
+          <span class="v UNVERIFIABLE">UNVERIFIABLE</span> no source settles it
+        </div>
+        <p class="small">Contract <a id="contract-link" target="_blank" rel="noopener"></a> on GenLayer studionet · test network, no real money.</p>
+      </section>
+
+      <section>
+        <div class="stats" id="stats"></div>
+        <div class="list-head">
+          <h2>Claims</h2>
+          <input id="search" type="search" placeholder="Search claims, sources, quotes…" />
+          <div class="chips" id="filters"></div>
+          <button id="refresh" class="ghost">Refresh</button>
+        </div>
+        <div id="claims"><p class="small">Loading claims from studionet…</p></div>
+      </section>
+
+      <section class="panel" id="register">
+        <div class="reg-head"><h2>Register a claim</h2><button type="button" id="example" class="ghost">Fill an example</button></div>
+        <form id="claim-form">
+          <label>Claim <span class="small">(one checkable statement, 15–400 chars)</span>
+            <textarea name="text" rows="2" minlength="15" maxlength="400" required placeholder="The Eiffel Tower was completed in 1889."></textarea>
+            <span class="small counter" id="text-count">0 / 400</span></label>
+          <label>Scope / context <span class="small">(optional, ≤300 chars — e.g. "as of December 2026", "in the EU")</span>
+            <input name="context" maxlength="300" placeholder="" /></label>
+          <div class="sources">
+            <span class="lbl">Sources <span class="small">(1–4 public https pages that state the fact; the validators read them as text)</span></span>
+            <div id="src-list"></div>
+            <button type="button" id="add-src" class="ghost small-btn">+ another source</button>
+          </div>
+          <label class="check"><input type="checkbox" name="autocheck" checked /> Run the AI fact-check right after registering</label>
+          <div class="dupe" id="dupe"></div>
+          <button type="submit" id="submit-claim">Register claim</button>
+          <div class="status" id="claim-status"></div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="small">
+      Built on <a href="https://genlayer.com" target="_blank" rel="noopener">GenLayer</a> ·
+      <a href="https://github.com/kashyapjii/factledger-app" target="_blank" rel="noopener">app source</a> ·
+      <a href="https://github.com/kashyapjii/genlayer-fact-ledger" target="_blank" rel="noopener">contract source</a> · studionet test network
+    </footer>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
